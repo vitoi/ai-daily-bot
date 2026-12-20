@@ -33,7 +33,7 @@ def summarize(prompt: str, collected: str) -> str:
             ],
             "temperature": 0.2,
         },
-        timeout=60,
+        timeout=180,
     )
     response.raise_for_status()
     payload = response.json()

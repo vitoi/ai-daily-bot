@@ -18,3 +18,4 @@ def test_summarize_returns_model_text(mock_post, monkeypatch):
     assert text == "日报正文"
     mock_post.assert_called_once()
     assert mock_post.call_args.kwargs["json"]["model"] == "gpt-4o-mini"
+    assert mock_post.call_args.kwargs["timeout"] == 180

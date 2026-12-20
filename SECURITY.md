@@ -20,5 +20,7 @@
 
 ## 安全相关实践建议
 
-- 不要将 `.env`、`TELEGRAM_BOT_TOKEN`、`OPENAI_API_KEY` 等敏感信息提交到仓库或写入日志。
+- 不要将 `.env`、`secrets.local`、`TELEGRAM_BOT_TOKEN`、`OPENAI_API_KEY` 等敏感信息提交到仓库或写入日志。
 - 生产环境建议使用环境变量或密钥管理服务加载配置，并限制脚本与 Bot 的访问权限。
+- 生产服务器上的 `secrets.local` 只给运行定时任务的用户读取，权限设为 `600`。
+- 日志里如果出现 Token 或 API Key，先轮转密钥，再清理日志。
