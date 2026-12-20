@@ -14,6 +14,16 @@ def test_format_candidates_single():
     assert "https://example.com/1" in out
 
 
+def test_format_failures():
+    from ai_daily_bot.formatter import format_failures
+
+    out = format_failures(
+        [{"url": "https://example.com/missing", "status": "404", "reason": "empty_or_unreachable"}]
+    )
+    assert "https://example.com/missing" in out
+    assert "status=404" in out
+
+
 def test_format_candidates_multiple():
     items = [
         {"title": "A", "link": "https://a.com"},

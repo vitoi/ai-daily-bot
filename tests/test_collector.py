@@ -37,3 +37,28 @@ def test_collect_titles_empty_rss(tmp_path):
     cfg.write_text("rss: []\n")
     result = collect_titles(str(cfg))
     assert result == []
+
+
+def test_collect_with_status_records_empty_feed(tmp_path, monkeypatch):
+    cfg = tmp_path / "sources.yaml"
+    cfg.write_text("rss:\n  - https://example.com/missing\n")
+
+    class EmptyFeed:
+        entries = []
+        status = 404
+
+    monkeypatch.setattr(
+        "ai_daily_bot.collector.feedparser.parse",
+        lambda _url: EmptyFeed(),
+    )
+    from ai_daily_bot.collector import collect_with_status
+
+    items, failures = collect_with_status(str(cfg))
+    assert items == []
+    assert failures == [
+        {
+            "url": "https://example.com/missing",
+            "status": "404",
+            "reason": "empty_or_unreachable",
+        }
+    ]

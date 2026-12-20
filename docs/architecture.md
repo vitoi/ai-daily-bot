@@ -2,7 +2,6 @@
 
 Cron / launchd Scheduler
 → Shell Script
-→ OpenClaw Agent
+→ Collect RSS
 → LLM Summarization
-→ telegram_send
-→ Telegram Bot
+→ Telegram Bot API
