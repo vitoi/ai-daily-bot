@@ -6,7 +6,7 @@ import argparse
 import sys
 
 from ai_daily_bot.collector import collect_with_status
-from ai_daily_bot.config import load_dotenv, project_root
+from ai_daily_bot.config import load_runtime_config, project_root
 from ai_daily_bot.formatter import format_candidates, format_failures
 from ai_daily_bot.summarizer import summarize
 from ai_daily_bot.telegram import send_message
@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
-    load_dotenv()
+    load_runtime_config()
     root = project_root()
     items, failures = collect_with_status(str(root / "config" / "sources.yaml"))
     if failures:

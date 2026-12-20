@@ -103,6 +103,7 @@ PYTHONPATH=src python -m ai_daily_bot.report --kind daily --dry-run
 | `OPENAI_BASE_URL` | 可选，默认 `https://api.openai.com/v1` |
 
 - **`.env`**：根目录，勿提交（已在 `.gitignore`）。
+- **`secrets.local`**：可选的本地密钥文件，勿提交。当环境变量仍是占位值时，程序会改用这里的真实值。
 - **`config/sources.yaml`**：数据源（RSS、链接），按需增删。
 
 ---

@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import requests
 
-from ai_daily_bot.config import require_env
+from ai_daily_bot.config import require_real_config
 
 TELEGRAM_TEXT_LIMIT = 4096
 
 
 def send_message(text: str) -> None:
     """把文本发送到 TELEGRAM_CHAT_ID 指定的会话。"""
-    token = require_env("TELEGRAM_BOT_TOKEN")
-    chat_id = require_env("TELEGRAM_CHAT_ID")
+    token = require_real_config("TELEGRAM_BOT_TOKEN")
+    chat_id = require_real_config("TELEGRAM_CHAT_ID")
     body = text.strip()
     if not body:
         raise RuntimeError("发送内容为空")

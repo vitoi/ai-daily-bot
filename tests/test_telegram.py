@@ -7,7 +7,7 @@ from ai_daily_bot.telegram import send_message
 
 @patch("ai_daily_bot.telegram.requests.post")
 def test_send_message_posts_to_telegram(mock_post, monkeypatch):
-    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "token")
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123456:token")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "42")
     response = Mock()
     response.json.return_value = {"ok": True}
