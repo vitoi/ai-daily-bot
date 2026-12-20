@@ -17,6 +17,7 @@ AI 日报机器人：从多源抓取 AI 资讯 → 调用模型生成摘要 → 
 - [如何获取配置项](#如何获取配置项)
 - [运行方式](#运行方式)
 - [定时推送](#定时推送)
+- [生产部署注意事项](#生产部署注意事项)
 - [工作原理](#工作原理)
 - [项目结构](#项目结构)
 - [常见问题](#常见问题)
@@ -158,6 +159,29 @@ PYTHONPATH=src python -m ai_daily_bot.runner
 ```
 
 日志写到 `~/ai_daily.log`。这台机器休眠或关机时，到点的任务不会补跑。
+
+---
+
+## 生产部署注意事项
+
+生产服务器要一直开机，并且能访问 RSS、Gemini 和 Telegram。当前脚本使用 `zsh`，Linux 服务器需要先安装 `zsh`，再执行 `./install.sh`。
+
+部署前按这个顺序检查：
+
+1. 用运行定时任务的同一个用户执行 `./install.sh`，确认 `.venv` 存在。
+2. 把真实配置写进该用户可读的 `secrets.local`，权限设为 `600`。不要提交这个文件，也不要写进日志。
+3. 先跑 `PYTHONPATH=src .venv/bin/python -m ai_daily_bot.report --kind daily --dry-run`，确认能生成摘要。
+4. 再手动跑一次 `./scripts/ai_daily_report.sh`，确认消息发到正确的 Telegram 私聊。
+5. 最后执行 `./scripts/install_daily_schedule.sh`。同一台服务器只保留这一条日报 crontab。
+
+上线后还要注意：
+
+- 发送时间按上海时间 9:00 判断，不依赖服务器本地时区。
+- 服务器在 9:00 关机或断网时，当天不会补发。
+- 只让一台服务器发送。两台同时跑会给同一个会话发两份。
+- `~/ai_daily.log` 会持续增长，需要定期轮转或清理。
+- Gemini 免费额度、Telegram Token 失效、RSS 源失败，都会让当天任务失败。失败信息在 `~/ai_daily.log`。
+- Token 或 API Key 泄露后，立刻在 BotFather 或 Google AI Studio 作废并更换，再更新 `secrets.local`。
 
 ---
 
