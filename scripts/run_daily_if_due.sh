@@ -6,7 +6,7 @@ hour=$(TZ=Asia/Shanghai date +%H)
 today=$(TZ=Asia/Shanghai date +%F)
 stamp="$ROOT_DIR/logs/daily-sent-$today"
 
-if [[ "${FORCE_DAILY:-}" != "1" && "$hour" != "09" ]]; then
+if [[ "${FORCE_DAILY:-}" != "1" && "$hour" -lt 9 ]]; then
   if [[ "${DRY_DAILY:-}" == "1" ]]; then
     echo "skip hour=$hour date=$today"
   fi

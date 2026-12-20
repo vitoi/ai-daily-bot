@@ -152,13 +152,13 @@ PYTHONPATH=src python -m ai_daily_bot.runner
 
 ## 定时推送
 
-每天上海时间 9:00 发送一次。安装命令会写入当前用户的 crontab：每小时检查一次，只有上海时间 9 点且当天还没发过时才执行。
+每天上海时间 9:00 起发送一次。安装命令会写入当前用户的 crontab：每小时检查一次，上海时间 9 点及之后、且当天还没发过时才执行。
 
 ```bash
 ./scripts/install_daily_schedule.sh
 ```
 
-日志写到 `~/ai_daily.log`。这台机器休眠或关机时，到点的任务不会补跑。
+日志写到 `~/ai_daily.log`。上海时间 9 点之后如果当天还没发送成功，后续整点会继续补发。服务器整天都没开机时，当天不会补发。
 
 ---
 
@@ -177,7 +177,9 @@ PYTHONPATH=src python -m ai_daily_bot.runner
 上线后还要注意：
 
 - 发送时间按上海时间 9:00 判断，不依赖服务器本地时区。
-- 服务器在 9:00 关机或断网时，当天不会补发。
+- 9:00 之后如果当天还没发送成功，后续整点会补发。服务器整天都没开机时，当天不会补发。
+- 摘要必须带上本次采集到的原文链接。核对失败会重试，仍失败则不发送，并尽量发出失败告警。
+- 每天的采集结果和摘要会存到 `archive/`，这个目录不提交到仓库。
 - 只让一台服务器发送。两台同时跑会给同一个会话发两份。
 - `~/ai_daily.log` 会持续增长，需要定期轮转或清理。
 - Gemini 免费额度、Telegram Token 失效、RSS 源失败，都会让当天任务失败。失败信息在 `~/ai_daily.log`。
@@ -188,11 +190,12 @@ PYTHONPATH=src python -m ai_daily_bot.runner
 ## 工作原理
 
 1. 执行 `scripts/ai_daily_report.sh`（手动或 cron）
-2. 读取 `config/sources.yaml`，采集 RSS 标题和链接
+2. 读取 `config/sources.yaml`，采集最近时间窗口内的 RSS 标题和链接
 3. 读取 `prompts/ai_daily_prompt.md`，调用模型生成中文摘要
-4. 通过 Telegram Bot API 发送到指定会话
+4. 核对摘要链接是否来自本次采集结果，通过后写入 `archive/`
+5. 通过 Telegram Bot API 发送到指定会话；失败会重试，仍失败则发出告警
 
-数据流：**采集 → 摘要 → Telegram**
+数据流：**采集 → 摘要 → 核对 → 存档 → Telegram**
 
 ---
 
