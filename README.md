@@ -151,17 +151,13 @@ PYTHONPATH=src python -m ai_daily_bot.runner
 
 ## 定时推送
 
-每天 9:00 自动执行（将 `PATH_TO_PROJECT` 改为实际路径）：
+每天上海时间 9:00 发送一次。安装命令会写入当前用户的 crontab：每小时检查一次，只有上海时间 9 点且当天还没发过时才执行。
 
 ```bash
-crontab -e
+./scripts/install_daily_schedule.sh
 ```
 
-添加一行：
-
-```bash
-0 9 * * * cd PATH_TO_PROJECT && ./scripts/ai_daily_report.sh >> ~/ai_daily.log 2>&1
-```
+日志写到 `~/ai_daily.log`。这台机器休眠或关机时，到点的任务不会补跑。
 
 ---
 
