@@ -138,7 +138,9 @@ source .venv/bin/activate
 PYTHONPATH=src python -m ai_daily_bot.runner
 ```
 
-会从 `config/sources.yaml` 拉取 RSS 并输出格式化条目。
+会从 `config/sources.yaml` 拉取 RSS 并输出格式化条目。某个源失败或返回空列表时，错误会写到标准错误；如果最终没有任何条目，命令以非 0 退出。
+
+完整日报脚本会先执行同一套采集，再把采集结果交给 OpenClaw。采集为空时不会继续生成日报。
 
 ---
 

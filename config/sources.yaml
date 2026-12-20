@@ -1,7 +1,8 @@
 rss:
-  - https://feeds.feedburner.com/TechCrunch/artificial-intelligence
-  - https://www.theverge.com/rss/ai/index.xml
+  - https://techcrunch.com/category/artificial-intelligence/feed/
+  - https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
   - https://openai.com/news/rss.xml
+  - https://huggingface.co/blog/feed.xml
 custom_urls:
   - https://ai.google/discover/
   - https://huggingface.co/blog
