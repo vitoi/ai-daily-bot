@@ -6,6 +6,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 日报/周报改为直接调用模型接口和 Telegram Bot API，不再依赖 OpenClaw 网关
+- 修复失效 RSS，采集失败时明确报错
+
 ## [0.1.0] - 2026-03-15
 
 ### Added

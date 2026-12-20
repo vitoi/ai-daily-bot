@@ -1,6 +1,5 @@
 flowchart TD
 A[Cron / launchd Scheduler] --> B[Shell Script]
-B --> C[OpenClaw Agent]
+B --> C[Collect RSS]
 C --> D[LLM Summarization]
-D --> E[telegram_send Tool]
-E --> F[Telegram Bot]
+D --> E[Telegram Bot API]

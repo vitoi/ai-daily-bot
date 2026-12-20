@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 
-基于 OpenClaw 的 AI 日报机器人：从多源抓取 AI 资讯 → LLM 摘要 → Telegram 推送。支持 YAML 配置数据源，无需改代码即可扩展。
+AI 日报机器人：从多源抓取 AI 资讯 → 调用模型生成摘要 → Telegram 推送。支持 YAML 配置数据源，无需改代码即可扩展。
 
 ---
 
@@ -41,11 +41,11 @@
 | 项目 | 说明 |
 |------|------|
 | **Python 3.9+** | `python3 --version` 检查 |
-| **OpenClaw** | 用于调用 LLM 做摘要（完整日报流程需要） |
+| **OpenAI API Key** | 用于生成摘要（完整日报流程需要） |
 | **Telegram Bot** | 创建 Bot 并获取 Token（推送需要） |
 | **Telegram Chat ID** | 接收日报的会话 ID |
 
-> 未安装 OpenClaw 时，仍可先运行 **「只测试采集」** 验证数据源与 Python 环境，见 [运行方式](#运行方式)。
+> 未配置模型密钥时，仍可先运行 **「只测试采集」** 验证数据源与 Python 环境，见 [运行方式](#运行方式)。
 
 ---
 
@@ -65,7 +65,7 @@ cd ai-daily-bot
 
 ```bash
 cp config/env.example .env
-# 编辑 .env，填入下方「如何获取配置项」中的三个值
+# 编辑 .env，填入下方「如何获取配置项」中的值
 ```
 
 `.env` 格式（无引号、无多余空格）：
@@ -73,18 +73,22 @@ cp config/env.example .env
 ```bash
 TELEGRAM_BOT_TOKEN=你的Bot_Token
 TELEGRAM_CHAT_ID=你的Chat_ID
-OPENCLAW_GATEWAY_TOKEN=你的OpenClaw_Token
+OPENAI_API_KEY=你的OpenAI_API_Key
+OPENAI_MODEL=gpt-4o-mini
 ```
 
 ### 3. 运行日报
 
 ```bash
-source .venv/bin/activate
-set -a && source .env && set +a   # 加载 .env（若失败见常见问题）
 ./scripts/ai_daily_report.sh
 ```
 
-配置正确且 OpenClaw 可用时，脚本会跑完并可按你配置的方式推送；仅想验证采集时见 [只测试采集](#只测试采集)。
+脚本会自动读取根目录 `.env`。配置正确时会采集、生成摘要并推送；仅想验证采集时见 [只测试采集](#只测试采集)。只生成摘要、不发送时：
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=src python -m ai_daily_bot.report --kind daily --dry-run
+```
 
 ---
 
@@ -94,7 +98,9 @@ set -a && source .env && set +a   # 加载 .env（若失败见常见问题）
 |------|------|
 | `TELEGRAM_BOT_TOKEN` | [@BotFather](https://t.me/BotFather) 创建的 Bot 的 API Token |
 | `TELEGRAM_CHAT_ID` | 接收日报的会话 ID（私聊或群组） |
-| `OPENCLAW_GATEWAY_TOKEN` | OpenClaw 网关认证 Token |
+| `OPENAI_API_KEY` | OpenAI 或兼容接口的 API Key |
+| `OPENAI_MODEL` | 模型名，默认 `gpt-4o-mini` |
+| `OPENAI_BASE_URL` | 可选，默认 `https://api.openai.com/v1` |
 
 - **`.env`**：根目录，勿提交（已在 `.gitignore`）。
 - **`config/sources.yaml`**：数据源（RSS、链接），按需增删。
@@ -111,25 +117,23 @@ Telegram 搜 @BotFather → 发送 `/newbot` → 按提示起名 → 获得形�
 2. 浏览器打开：`https://api.telegram.org/bot<你的Token>/getUpdates`  
 3. 在 JSON 中找 `"chat":{"id": 数字}`，即 Chat ID（群组多为负数）。
 
-**OpenClaw Gateway Token**  
-按你的 OpenClaw 部署方式，在文档或管理后台查看「网关认证 / API Token」。
+**OpenAI API Key**  
+打开 [OpenAI API Keys](https://platform.openai.com/api-keys) 创建密钥。若使用兼容接口，同时设置 `OPENAI_BASE_URL` 和 `OPENAI_MODEL`。
 
 ---
 
 ## 运行方式
 
-### 完整日报（需 OpenClaw + 正确 .env）
+### 完整日报（需正确 .env）
 
 每次新开终端：
 
 ```bash
 cd /path/to/ai-daily-bot
-source .venv/bin/activate
-set -a && source .env && set +a
 ./scripts/ai_daily_report.sh
 ```
 
-### 只测试采集（不需 OpenClaw / Telegram）
+### 只测试采集（不需模型密钥 / Telegram）
 
 仅验证数据源与 Python 环境，直接打印采集结果：
 
@@ -140,7 +144,7 @@ PYTHONPATH=src python -m ai_daily_bot.runner
 
 会从 `config/sources.yaml` 拉取 RSS 并输出格式化条目。某个源失败或返回空列表时，错误会写到标准错误；如果最终没有任何条目，命令以非 0 退出。
 
-完整日报脚本会先执行同一套采集，再把采集结果交给 OpenClaw。采集为空时不会继续生成日报。
+完整日报脚本会先执行同一套采集，再调用模型生成摘要并发送到 Telegram。采集为空时不会继续生成日报。
 
 ---
 
@@ -155,7 +159,7 @@ crontab -e
 添加一行：
 
 ```bash
-0 9 * * * cd PATH_TO_PROJECT && . .venv/bin/activate && set -a && . .env && set +a && ./scripts/ai_daily_report.sh >> ~/ai_daily.log 2>&1
+0 9 * * * cd PATH_TO_PROJECT && ./scripts/ai_daily_report.sh >> ~/ai_daily.log 2>&1
 ```
 
 ---
@@ -163,12 +167,11 @@ crontab -e
 ## 工作原理
 
 1. 执行 `scripts/ai_daily_report.sh`（手动或 cron）
-2. 脚本读取 `prompts/ai_daily_prompt.md`，调用 **OpenClaw Agent**
-3. 结合 `config/sources.yaml` 与 `src/ai_daily_bot/` 采集 RSS 等
-4. **LLM** 做摘要与整理
-5. 通过 **Telegram Bot** 或 telegram_send 等发送
+2. 读取 `config/sources.yaml`，采集 RSS 标题和链接
+3. 读取 `prompts/ai_daily_prompt.md`，调用模型生成中文摘要
+4. 通过 Telegram Bot API 发送到指定会话
 
-数据流：**配置与 Prompt → OpenClaw → 采集/摘要 → Telegram**
+数据流：**采集 → 摘要 → Telegram**
 
 ---
 
@@ -183,8 +186,8 @@ ai-daily-bot/
 ├── scripts/
 │   ├── ai_daily_report.sh
 │   └── ai_weekly_report.sh
-├── src/ai_daily_bot/  # 采集、格式化、runner
-├── tools/             # 如 telegram_send 配置
+├── src/ai_daily_bot/  # 采集、摘要、发送、运行入口
+├── tools/             # 历史工具说明，当前流程不再依赖
 ├── docs/
 ├── tests/
 ├── install.sh
@@ -202,14 +205,13 @@ ai-daily-bot/
 **`./install.sh` 报 Permission denied？**  
 执行 `chmod +x install.sh` 后再运行。
 
-**加载 .env 报错或无效？**  
-改用：`set -a && source .env && set +a`。或手动执行  
-`export TELEGRAM_BOT_TOKEN=...`、`export TELEGRAM_CHAT_ID=...`、`export OPENCLAW_GATEWAY_TOKEN=...` 后再运行脚本。
+**缺少环境变量？**  
+确认根目录存在 `.env`，并包含 `OPENAI_API_KEY`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`。脚本会自动读取该文件。
 
 **收不到 Telegram 消息？**  
-确认：(1) Bot 已加入目标群或与用户有过私聊；(2) `.env` 中 Token 与 Chat ID 正确；(3) OpenClaw 或脚本中已配置「发送到 Telegram」。
+确认：(1) Bot 已加入目标群或与用户有过私聊；(2) `.env` 中 Token 与 Chat ID 正确。
 
-**未装 OpenClaw，想先验证项目？**  
+**还没有模型密钥，想先验证项目？**  
 运行「只测试采集」：`source .venv/bin/activate && PYTHONPATH=src python -m ai_daily_bot.runner`，可验证数据源与采集逻辑。
 
 更多见 [SUPPORT.md](SUPPORT.md) 或 [Issues](https://github.com/YOUR_USERNAME/ai-daily-bot/issues)。
